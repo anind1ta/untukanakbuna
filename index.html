@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special untuk Azel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{min-height:100vh;background:#630026;font-family:'Lato',sans-serif;overflow-x:hidden;}
+  .stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+  .star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite alternate;opacity:0;}
+  @keyframes twinkle{0%{opacity:0;transform:scale(0.8);}100%{opacity:var(--o,.9);transform:scale(1.2);}}
+  .hearts-float{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+  .floating-heart{position:absolute;bottom:-50px;animation:floatUp var(--dur,6s) ease-in var(--delay,0s) infinite;opacity:0;}
+  @keyframes floatUp{0%{transform:translateY(0) rotate(0deg);opacity:0;}10%{opacity:.6;}90%{opacity:.2;}100%{transform:translateY(-110vh) rotate(360deg);opacity:0;}}
+  .container{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;}
+  .page{display:none;width:100%;flex-direction:column;align-items:center;}
+  .page.active{display:flex;}
+
+  /* Amplop */
+  .envelope-wrap{perspective:1000px;margin-bottom:24px;}
+  .envelope{width:320px;height:200px;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .3s ease;}
+  .envelope:hover{transform:scale(1.05) rotateY(-5deg);}
+  .env-body{width:100%;height:100%;background:linear-gradient(135deg,#e8d5c4 0%,#f5ebe0 50%,#e8d5c4 100%);border-radius:8px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;}
+  .env-body::before{content:'';position:absolute;bottom:0;left:0;width:0;height:0;border-style:solid;border-width:0 0 100px 160px;border-color:transparent transparent #d4bba0 transparent;}
+  .env-body::after{content:'';position:absolute;bottom:0;right:0;width:0;height:0;border-style:solid;border-width:100px 160px 0 0;border-color:#d4bba0 transparent transparent transparent;}
+  .env-flap{position:absolute;top:0;left:0;width:0;height:0;border-style:solid;border-width:105px 160px 0 160px;border-color:#c9a98a transparent transparent transparent;z-index:2;transition:transform .6s ease;transform-origin:top center;}
+  .envelope.open .env-flap{transform:rotateX(180deg);}
+  .env-seal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;background:#8b2252;border-radius:50%;z-index:3;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 0 3px #a32d66,0 0 20px rgba(139,34,82,.6);transition:opacity .3s;cursor:pointer;}
+  .envelope.open .env-seal{opacity:0;pointer-events:none;}
+  .click-hint{text-align:center;color:rgba(255,255,255,.5);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+
+  /* Surat */
+  .letter-card{max-width:520px;width:100%;background:linear-gradient(160deg,#fdf8f2 0%,#fef9f4 100%);border-radius:4px;padding:50px 45px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05);opacity:0;transform:translateY(30px) scale(.95);transition:opacity .8s ease,transform .8s ease;position:relative;overflow:hidden;}
+  .letter-card.visible{opacity:1;transform:translateY(0) scale(1);}
+  .letter-card::before{content:'';position:absolute;left:0;top:0;width:4px;height:100%;background:linear-gradient(180deg,#8b2252,#c9507a,#8b2252);}
+  .letter-rose{position:absolute;top:-10px;right:30px;font-size:80px;opacity:.07;transform:rotate(15deg);pointer-events:none;}
+  .date-line{font-size:12px;color:#a08070;letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;font-weight:300;}
+  .salutation{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:#4a1528;margin-bottom:28px;line-height:1.3;}
+  .body-text{font-family:'Lato',sans-serif;font-size:15.5px;line-height:1.9;color:#3a2a2a;margin-bottom:20px;font-weight:300;}
+  .highlight{color:#8b2252;font-family:'Playfair Display',serif;font-style:italic;}
+  .closing{margin-top:36px;font-family:'Playfair Display',serif;font-style:italic;color:#4a1528;font-size:17px;line-height:2;}
+  .signature{font-family:'Playfair Display',serif;font-size:28px;color:#8b2252;margin-top:8px;position:relative;display:inline-block;}
+  .signature::after{content:'';position:absolute;bottom:-4px;left:0;width:100%;height:1px;background:linear-gradient(90deg,#8b2252,transparent);}
+  .postscript{margin-top:24px;padding-top:20px;border-top:1px solid rgba(139,34,82,.15);font-size:13px;color:#a08070;font-style:italic;line-height:1.7;}
+ 
+ 
+  /* Lightbox */
+  .lightbox-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:20px;}
+  .lightbox-wrap.open{display:flex;}
+  .lightbox-img{max-width:90vw;max-height:75vh;border-radius:8px;object-fit:contain;}
+  .lightbox-close{position:absolute;top:20px;right:24px;background:transparent;border:none;color:rgba(255,255,255,.6);font-size:28px;cursor:pointer;line-height:1;}
+  .lightbox-close:hover{color:white;}
+ 
+  /* Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(255, 255, 255, 0.8);z-index:100;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:rgb(240, 85, 141);border:1px solid rgba(240, 85, 142, 0.522);border-radius:12px;padding:36px;width:90%;max-width:480px;color:white;}
+  .modal h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:20px;color:#e8a0b4;}
+  .modal label{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px;margin-top:16px;}
+  .modal input,.modal textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:10px 14px;color:white;font-family:'Lato',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+  .modal input:focus,.modal textarea:focus{border-color:rgba(139,34,82,.6);}
+  .modal-btns{display:flex;gap:12px;margin-top:24px;justify-content:flex-end;}
+  .btn-cancel{padding:10px 22px;background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);border-radius:6px;cursor:pointer;font-size:13px;}
+  .btn-save{padding:10px 22px;background:#8b2252;border:none;color:white;border-radius:6px;cursor:pointer;font-size:13px;font-family:'Lato',sans-serif;}
+  .btn-save:hover{background:#a32d66;}
+</style>
+</head>
+<body>
+ 
+<div class="stars" id="stars"></div>
+<div class="hearts-float" id="hearts"></div>
+ 
+<div class="container">
+ 
+  <!-- Halaman Surat -->
+  <div id="page-letter" class="page active">
+    <div class="click-hint" id="hint">❤︎ Klik suratnya ya sayangg ❤︎</div>
+    <div class="envelope-wrap">
+      <div class="envelope" id="envelope" onclick="openEnvelope()">
+        <div class="env-body">
+          <div class="env-flap"></div>
+          <div class="env-seal">𝓐</div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="letter-card" id="letter">
+      <div class="letter-rose">❤︎𝓐</div>
+      <div class="date-line" id="disp-date">21 April 2026</div>
+      <div class="salutation" id="disp-salutation">Halo kesayangan Bunaa,</div>
+      <p class="body-text">Buna mungkin gk terlalu bisa buat sebuah kata yang romantis, tapi buna mau mengungkapkan semua yang buna rasakan selama ini ke kamu</p>
+      <p class="body-text">Sebelumnya buna mau minta maaf ke kamu. Buna mau minta maaf karena buna udah diemin kamu beberapa waktu lalu, maafin buna ya. Buna cuma sedikti kecewa aja waktu itu, tapi sekarang buna sadar, buna gk bisa memaksakan cinta. Walaupun buna bilang gk, tapi hati kamu tetap pilih dia. Maafin buna ya sayanggg.</p>
+      <p class="body-text">Lalu, buna mau bilang terima kasih ke kamu. Terima kasih ya sayang. Terima kasih udah pilih buna sebagai buna kamu di dunia ini. Buna sangat bersyukur dan beruntung bisa mengenal kamu di dunia ini. Buna sadar kalau buna banyak kurangnya sebagai buna kamu, tapi buna janji buna akan terus berusaha dan berusaha biar bisa menjadi buna yang baik buat kamu, anak buna satu'nya.</p>
+      <p class="body-text">Terima kasih ya sayangg. Terima kasih karena waktu itu kamu udah tawarin buat jadi buna kamu. Kamu tau kalimat <span class="highlight">"Mau di ulang ratusan kalipun, aku bakalan tetap pilih kamu deh"</span>? Buna akan lakuin itu. Walaupun buna harus mati ratusan kali, jika buna bisa ketemu sama kamu lagi buna akan lakuin itu.</p>
+      <p class="body-text">Kamu tau, kamu bukan hanya sekedar warna tambahan di hidup buna. Kamu adalah <span class="highlight">cahaya</span> di hidup buna. Kamu bagaikan sinar bulan di gelapnya malam buna. Kamu bagaikan permata yang harus buna jaga dengan sepenuh hati. Kamu dunia buna, semesta buna. Kehidupan buna berporos di kamu sayang. Dan buna bahagia dengan kenyataan itu.</p>
+      <p class="body-text">Sayang, buna mungkin banyak salah ke kamu. Buna sering mengambil keputusan sepihak tanpa mendengarkan penjelasan dari kamu. Buna hanya takut untuk lihat kamu terluka lagi, tapi sepertinya buna ambil langkah yang salah ya sampai kita harus menjadi asing selama beberapa waktu. Maafin buna karena buna udah egois ke kamu. Buna minta maaf.</p>
+      <p class="body-text">Buna berharap kedepannya hubungan kita bisa menjadi lebih baik ya, tanpa adanya salah paham lagi. Maafin buna, buna sayang sama kamu Azel. Selamanya.</p>
+      <div class="closing">Hidup lebih lama ya sayangnya bunaa,<br><span class="signature" id="disp-name">Dari Buna♥</span></div>
+      <div class="postscript" id="disp-ps">P.S. — Terima kasih udah hadir di hidup buna</div>
+      </div>
+    </div>
+  </div>
+ 
+<!-- Lightbox -->
+<div class="lightbox-wrap" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img class="lightbox-img" id="lbImg" src="" alt="">
+</div>
+ 
+<!-- Modal Edit -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>✦ Personalisasi Suratmu</h3>
+    <label>Nama / tanda tangan</label>
+    <input type="text" id="inp-name" value="Yang mencintaimu ♥">
+    <label>Salam pembuka</label>
+    <input type="text" id="inp-salutation" value="Sayangku,">
+    <label>Isi pesan utama</label>
+    <textarea id="inp-body">Kehadiranmu dalam hidupku bukan sekadar warna tambahan, kamu adalah cahayanya.</textarea>
+    <label>Postscript (P.S.)</label>
+    <input type="text" id="inp-ps" value="Terima kasih sudah memilih untuk ada di sisiku setiap hari.">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-save" onclick="saveAndClose()">Simpan</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+  // Bintang
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--o:${.4+Math.random()*.6};animation-delay:${Math.random()*5}s;`;
+    starsEl.appendChild(s);
+  }
+ 
+  // Hati melayang
+  const heartsEl = document.getElementById('hearts');
+  const hc = ['♥','❤','♡','♱'];
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'floating-heart';
+    h.textContent = hc[Math.floor(Math.random() * 3)];
+    h.style.cssText = `left:${Math.random()*100}%;--dur:${5+Math.random()*6}s;--delay:0s;font-size:${10+Math.random()*20}px;color:hsl(${330+Math.random()*30}deg,70%,${60+Math.random()*20}%);`;
+    heartsEl.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }
+  setInterval(spawnHeart, 1200);
+ 
+  // Amplop
+  let opened = false;
+  function openEnvelope() {
+    if (opened) return; opened = true;
+    document.getElementById('envelope').classList.add('open');
+    document.getElementById('hint').style.opacity = '0';
+    setTimeout(() => document.getElementById('letter').classList.add('visible'), 700);
+  }
+ 
+  // Navigasi
+  function goToGallery() {
+    document.getElementById('page-letter').classList.remove('active');
+    document.getElementById('page-gallery').classList.add('active');
+    window.scrollTo(0,0);
+  }
+  function goToLetter() {
+    document.getElementById('page-gallery').classList.remove('active');
+    document.getElementById('page-letter').classList.add('active');
+    window.scrollTo(0,0);
+  }
+ 
+  // Modal
+  function openModal()  { document.getElementById('modal').classList.add('open'); }
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+  function saveAndClose() {
+    const name = document.getElementById('inp-name').value.trim() || 'Yang mencintaimu ♥';
+    const sal  = document.getElementById('inp-salutation').value.trim() || 'Sayangku,';
+    const body = document.getElementById('inp-body').value.trim();
+    const ps   = document.getElementById('inp-ps').value.trim();
+    document.getElementById('disp-name').textContent = name;
+    document.getElementById('disp-salutation').textContent = sal;
+    if (body) document.getElementById('disp-body2').innerHTML = body;
+    document.getElementById('disp-ps').textContent = ps ? `P.S. — ${ps}` : '';
+    closeModal();
+  }
+</script>
+</body>
+</html>
+ 
